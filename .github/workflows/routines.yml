@@ -1,0 +1,5 @@
+name: routines
+on:
+  schedule:
+    - cron: "0 9 * * *"
+# Rotinas agendadas.

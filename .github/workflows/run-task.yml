@@ -1,0 +1,4 @@
+name: run-task
+on:
+  workflow_dispatch:
+# Roda uma tarefa do orquestrador e desliga ao terminar.
