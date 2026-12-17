@@ -1,4 +1,27 @@
 name: run-task
+
 on:
   workflow_dispatch:
-# Roda uma tarefa do orquestrador e desliga ao terminar.
+    inputs:
+      pedido:
+        description: "Pedido do usuário"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  executar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rodar tarefa
+        env:
+          PEDIDO: ${{ inputs.pedido }}
+        run: |
+          python -c "import os; from src.roteador.roteador import decidir; print(decidir(os.environ['PEDIDO']))"
