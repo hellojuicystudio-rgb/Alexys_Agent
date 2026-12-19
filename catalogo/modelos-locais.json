@@ -1,0 +1,78 @@
+{
+  "gerado_em": "2026-12-19T22:47:51.111469+00:00",
+  "fonte": "https://huggingface.co/api",
+  "modelos": [
+    {
+      "id": "litert-community/Gemma3-1B-IT",
+      "arquivo": "gemma3-1b-it-int4.task",
+      "url": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.task",
+      "tamanho_bytes": 554661243
+    },
+    {
+      "id": "litert-community/Gemma3-1B-IT",
+      "arquivo": "Gemma3-1B-IT_multi-prefill-seq_q4_ekv2048.task",
+      "url": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/Gemma3-1B-IT_multi-prefill-seq_q4_ekv2048.task",
+      "tamanho_bytes": 554661246
+    },
+    {
+      "id": "litert-community/Gemma3-1B-IT",
+      "arquivo": "Gemma3-1B-IT_seq128_q4_block128_ekv1280.task",
+      "url": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/Gemma3-1B-IT_seq128_q4_block128_ekv1280.task",
+      "tamanho_bytes": 675848406
+    },
+    {
+      "id": "litert-community/Gemma3-1B-IT",
+      "arquivo": "Gemma3-1B-IT_seq128_q4_block128_ekv4096.task",
+      "url": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/Gemma3-1B-IT_seq128_q4_block128_ekv4096.task",
+      "tamanho_bytes": 675859670
+    },
+    {
+      "id": "litert-community/Gemma3-1B-IT",
+      "arquivo": "Gemma3-1B-IT_multi-prefill-seq_q4_block128_ekv1280.task",
+      "url": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/Gemma3-1B-IT_multi-prefill-seq_q4_block128_ekv1280.task",
+      "tamanho_bytes": 689297398
+    },
+    {
+      "id": "litert-community/Gemma3-1B-IT",
+      "arquivo": "Gemma3-1B-IT_multi-prefill-seq_q4_block128_ekv4096.task",
+      "url": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/Gemma3-1B-IT_multi-prefill-seq_q4_block128_ekv4096.task",
+      "tamanho_bytes": 689308662
+    },
+    {
+      "id": "litert-community/Gemma3-1B-IT",
+      "arquivo": "gemma3-1b-it-int4-web.task",
+      "url": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4-web.task",
+      "tamanho_bytes": 700383232
+    },
+    {
+      "id": "litert-community/Gemma3-1B-IT",
+      "arquivo": "Gemma3-1B-IT_seq128_q4_block32_ekv1280.task",
+      "url": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/Gemma3-1B-IT_seq128_q4_block32_ekv1280.task",
+      "tamanho_bytes": 708555990
+    },
+    {
+      "id": "litert-community/Gemma3-1B-IT",
+      "arquivo": "Gemma3-1B-IT_seq128_q4_block32_ekv4096.task",
+      "url": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/Gemma3-1B-IT_seq128_q4_block32_ekv4096.task",
+      "tamanho_bytes": 708567254
+    },
+    {
+      "id": "litert-community/Gemma3-1B-IT",
+      "arquivo": "Gemma3-1B-IT_multi-prefill-seq_q4_block32_ekv1280.task",
+      "url": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/Gemma3-1B-IT_multi-prefill-seq_q4_block32_ekv1280.task",
+      "tamanho_bytes": 722004982
+    },
+    {
+      "id": "litert-community/Gemma3-1B-IT",
+      "arquivo": "Gemma3-1B-IT_multi-prefill-seq_q4_block32_ekv4096.task",
+      "url": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/Gemma3-1B-IT_multi-prefill-seq_q4_block32_ekv4096.task",
+      "tamanho_bytes": 722016246
+    },
+    {
+      "id": "litert-community/Gemma3-1B-IT",
+      "arquivo": "gemma3-1b-it-q4_0-web.task",
+      "url": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-q4_0-web.task",
+      "tamanho_bytes": 776470528
+    }
+  ]
+}
