@@ -14,14 +14,19 @@ permissions:
 jobs:
   executar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Rodar tarefa
+      - name: Gerar resposta
         env:
           PEDIDO: ${{ inputs.pedido }}
-        run: |
-          python -c "import os; from src.roteador.roteador import decidir; print(decidir(os.environ['PEDIDO']))"
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python -m src.resposta.responder
+      - name: Publicar resposta
+        uses: actions/upload-artifact@v4
+        with:
+          name: resposta-${{ github.run_id }}
+          path: resposta.txt
