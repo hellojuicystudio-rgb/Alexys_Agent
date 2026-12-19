@@ -26,9 +26,12 @@ CODIGOS_PARA_TROCAR = {408, 429, 500, 502, 503, 504}
 INSTRUCAO = {
     "resposta": "Responda em português, de forma direta e curta.",
     "plano": (
-        "Você é o gerente do projeto. Escreva um plano em português usando exatamente estas seções "
-        "em markdown: '## O que será feito', '## O que precisa' (contas, chaves, decisões pendentes) "
-        "e '## O que vai mostrar'. Não execute nada: só descreva o plano para aprovação."
+        "Primeiro decida o tipo do pedido. Se for só uma pergunta, conversa ou algo simples de responder, "
+        "comece a resposta com a linha exata 'TIPO: conversa' e depois responda de forma direta e curta. "
+        "Se for pedido de projeto (criar, desenvolver ou construir algo), comece com a linha exata 'TIPO: projeto' "
+        "e depois escreva um plano em português com as seções em markdown '## O que será feito', "
+        "'## O que precisa' (contas, chaves, decisões pendentes) e '## O que vai mostrar'. "
+        "Não execute nada: só descreva o plano para aprovação."
     ),
     "execucao": (
         "Você é a equipe de desenvolvimento. Execute o plano aprovado abaixo e entregue em português: "
@@ -92,6 +95,14 @@ def _chamar_modelo(modo: str, usuario: str) -> str:
     raise RuntimeError("todos os modelos gratuitos estão indisponíveis agora (" + "; ".join(erros) + ")")
 
 
+def _garantir_tipo(texto: str) -> str:
+    """Garante a linha 'TIPO: ...' no começo. Sem ela, trata como projeto (o caminho seguro)."""
+    primeira = texto.lstrip().split("\n", 1)[0].strip().lower()
+    if primeira.startswith("tipo:"):
+        return texto.lstrip()
+    return "TIPO: projeto\n" + texto
+
+
 def responder(pedido: str, modo: str = "resposta", plano: str = "") -> str:
     try:
         if modo == "resposta" and decidir(pedido) == "local":
@@ -101,8 +112,11 @@ def responder(pedido: str, modo: str = "resposta", plano: str = "") -> str:
             usuario = f"PEDIDO:\n{pedido}\n\nPLANO APROVADO:\n{plano}"
         else:
             usuario = pedido
-        return _chamar_modelo(modo, usuario)
+        texto = _chamar_modelo(modo, usuario)
+        return _garantir_tipo(texto) if modo == "plano" else texto
     except Exception as erro:  # o app sempre precisa receber uma resposta
+        if modo == "plano":
+            return f"TIPO: conversa\nNão consegui gerar agora: {erro}"
         return f"Não consegui gerar a resposta agora: {erro}"
 
 
