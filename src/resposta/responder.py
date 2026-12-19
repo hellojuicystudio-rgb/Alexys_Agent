@@ -1,8 +1,10 @@
-"""Gera a resposta do agente para um pedido e grava em resposta.txt.
+"""Responde pedidos do app em três modos:
 
-Pedidos locais (alarme, lembrete, mensagem agendada) são tratados no celular.
-Os demais vão para um modelo gratuito do OpenRouter, usando a chave guardada
-em Secrets (OPENROUTER_API_KEY). Nunca falha: qualquer erro vira texto na resposta.
+- resposta: conversa direta. Pedidos locais (alarme, lembrete, mensagem agendada) são do celular.
+- plano: gera o plano do projeto para aprovação no celular. Não executa nada.
+- execucao: executa o plano já aprovado e entrega o resultado.
+
+Sempre grava resposta.txt e nunca falha: qualquer erro vira texto na resposta.
 """
 import json
 import os
@@ -18,37 +20,47 @@ SAIDA = Path("resposta.txt")
 CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
 MAX_TENTATIVAS = 5
 PAUSA_SEGUNDOS = 2
+# Erros que indicam "tente outro modelo": limite de uso, modelo indisponível ou sobrecarregado.
+CODIGOS_PARA_TROCAR = {408, 429, 500, 502, 503, 504}
+
+INSTRUCAO = {
+    "resposta": "Responda em português, de forma direta e curta.",
+    "plano": (
+        "Você é o gerente do projeto. Escreva um plano em português usando exatamente estas seções "
+        "em markdown: '## O que será feito', '## O que precisa' (contas, chaves, decisões pendentes) "
+        "e '## O que vai mostrar'. Não execute nada: só descreva o plano para aprovação."
+    ),
+    "execucao": (
+        "Você é a equipe de desenvolvimento. Execute o plano aprovado abaixo e entregue em português: "
+        "o que foi feito e o conteúdo principal pronto para uso (código ou texto completo)."
+    ),
+}
 
 
-def _instrucoes() -> str:
-    partes = []
-    for caminho in ("orquestrador/soul.md", "orquestrador/AGENTS.md"):
-        arq = RAIZ / caminho
-        if arq.exists():
-            partes.append(arq.read_text(encoding="utf-8"))
-    partes.append("Responda em português, de forma direta e curta.")
-    return "\n\n".join(partes)
+def _arquivo(caminho: str) -> str:
+    arq = RAIZ / caminho
+    return arq.read_text(encoding="utf-8") if arq.exists() else ""
+
+
+def _instrucoes(modo: str) -> str:
+    partes = [_arquivo("orquestrador/soul.md"), _arquivo("orquestrador/AGENTS.md"), INSTRUCAO[modo]]
+    return "\n\n".join(p for p in partes if p.strip())
 
 
 def _modelos_gratuitos() -> list[str]:
-    arq = RAIZ / "catalogo" / "modelos.json"
-    dados = json.loads(arq.read_text(encoding="utf-8"))
+    dados = json.loads((RAIZ / "catalogo" / "modelos.json").read_text(encoding="utf-8"))
     ids = [m["id"] for m in dados.get("modelos", []) if m.get("id")]
     if not ids:
         raise RuntimeError("catálogo de modelos vazio; rode catalogo/atualizar.py")
     return ids
 
 
-# Erros que indicam "tente outro modelo": limite de uso, modelo indisponível ou sobrecarregado.
-CODIGOS_PARA_TROCAR = {408, 429, 500, 502, 503, 504}
-
-
-def _chamar_um_modelo(modelo: str, chave: str, pedido: str) -> str:
+def _chamar_um_modelo(modelo: str, chave: str, sistema: str, usuario: str) -> str:
     corpo = json.dumps({
         "model": modelo,
         "messages": [
-            {"role": "system", "content": _instrucoes()},
-            {"role": "user", "content": pedido},
+            {"role": "system", "content": sistema},
+            {"role": "user", "content": usuario},
         ],
     }).encode("utf-8")
     req = urllib.request.Request(
@@ -61,38 +73,47 @@ def _chamar_um_modelo(modelo: str, chave: str, pedido: str) -> str:
     return dados["choices"][0]["message"]["content"].strip()
 
 
-def _chamar_modelo(pedido: str) -> str:
+def _chamar_modelo(modo: str, usuario: str) -> str:
     chave = os.environ.get("OPENROUTER_API_KEY", "").strip()
     if not chave:
         return ("Ainda não tenho uma chave de modelo configurada no repositório "
-                "(secret OPENROUTER_API_KEY). Adicione o secret e rode de novo.")
-
+                "(secret OPENROUTER_API_KEY).")
     erros = []
     for modelo in _modelos_gratuitos()[:MAX_TENTATIVAS]:
         try:
-            return _chamar_um_modelo(modelo, chave, pedido)
+            return _chamar_um_modelo(modelo, chave, _instrucoes(modo), usuario)
         except urllib.error.HTTPError as erro:
             if erro.code not in CODIGOS_PARA_TROCAR:
                 raise
             erros.append(f"{modelo}: HTTP {erro.code}")
-            time.sleep(PAUSA_SEGUNDOS)
         except (urllib.error.URLError, TimeoutError) as erro:
             erros.append(f"{modelo}: {erro}")
-            time.sleep(PAUSA_SEGUNDOS)
+        time.sleep(PAUSA_SEGUNDOS)
     raise RuntimeError("todos os modelos gratuitos estão indisponíveis agora (" + "; ".join(erros) + ")")
 
 
-def responder(pedido: str) -> str:
+def responder(pedido: str, modo: str = "resposta", plano: str = "") -> str:
     try:
-        if decidir(pedido) == "local":
+        if modo == "resposta" and decidir(pedido) == "local":
             return ("Isso é uma tarefa local (alarme, lembrete ou mensagem agendada). "
                     "Quem resolve é o próprio celular.")
-        return _chamar_modelo(pedido)
-    except Exception as erro:  # o app precisa sempre receber uma resposta
+        if modo == "execucao":
+            usuario = f"PEDIDO:\n{pedido}\n\nPLANO APROVADO:\n{plano}"
+        else:
+            usuario = pedido
+        return _chamar_modelo(modo, usuario)
+    except Exception as erro:  # o app sempre precisa receber uma resposta
         return f"Não consegui gerar a resposta agora: {erro}"
 
 
 if __name__ == "__main__":
-    texto = responder(os.environ.get("PEDIDO", "").strip() or "(pedido vazio)")
+    modo = os.environ.get("MODO", "resposta").strip() or "resposta"
+    if modo not in INSTRUCAO:
+        modo = "resposta"
+    texto = responder(
+        os.environ.get("PEDIDO", "").strip() or "(pedido vazio)",
+        modo,
+        os.environ.get("PLANO", "").strip(),
+    )
     SAIDA.write_text(texto, encoding="utf-8")
     print(texto)

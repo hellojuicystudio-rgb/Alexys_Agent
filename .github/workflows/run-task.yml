@@ -1,11 +1,24 @@
 name: run-task
 
+# Um workflow para os três modos. O nome do artefato é "<modo>-<run_id>":
+# plano-*, execucao-* ou resposta-*. O app procura cada um pelo prefixo.
 on:
   workflow_dispatch:
     inputs:
       pedido:
         description: "Pedido do usuário"
         required: true
+        type: string
+      modo:
+        description: "plano (gera plano), execucao (executa plano aprovado) ou resposta (conversa)"
+        required: false
+        default: "plano"
+        type: choice
+        options: [plano, execucao, resposta]
+      plano:
+        description: "Plano aprovado (só para modo execucao)"
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -14,7 +27,7 @@ permissions:
 jobs:
   executar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,10 +36,12 @@ jobs:
       - name: Gerar resposta
         env:
           PEDIDO: ${{ inputs.pedido }}
+          MODO: ${{ inputs.modo }}
+          PLANO: ${{ inputs.plano }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: python -m src.resposta.responder
-      - name: Publicar resposta
+      - name: Publicar resultado
         uses: actions/upload-artifact@v4
         with:
-          name: resposta-${{ github.run_id }}
+          name: ${{ inputs.modo }}-${{ github.run_id }}
           path: resposta.txt
