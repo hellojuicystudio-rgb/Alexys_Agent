@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2026-12-22T16:37:22.625957+00:00",
+  "gerado_em": "2026-12-23T16:27:56.362815+00:00",
   "fonte": "https://openrouter.ai/api/v1/models",
   "modelos": [
     {
@@ -51,11 +51,6 @@
       "id": "recursive/flint-v1.1:free",
       "nome": "Recursive: Flint 1.1 (free)",
       "contexto": 262144
-    },
-    {
-      "id": "scaledown/toolcall-fast:free",
-      "nome": "ScaleDown: Toolcall Fast (free)",
-      "contexto": 100000
     },
     {
       "id": "scaledown/toolcall:free",
